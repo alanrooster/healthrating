@@ -899,13 +899,14 @@ export function MethodologySection() {
             father did, after adjusting for education, income, smoking,
             alcohol, activity and BMI (Atkins et al. 2016). The US Health and
             Retirement Study found 19% and 14%, and no link at all with how
-            long parents-in-law lived, so the advantage is inherited and not
-            a shared household (Dutta et al. 2013). In two pedigree databases
-            covering 314,819 people, one aunt or uncle among the longest-lived
-            10% of their generation, a relative of the same degree as a
-            grandparent, went with 4% lower mortality, and two such parents
-            with 27 to 31% lower, the largest family advantage measured (van
-            den Berg et al. 2019).
+            long parents-in-law lived, so the advantage comes with your own
+            parents and not with the household you share as an adult (Dutta
+            et al. 2013). In two pedigree databases covering 314,819 people,
+            one aunt or uncle among the longest-lived 10% of their generation,
+            a relative of the same degree as a grandparent, went with 4% lower
+            mortality, and two parents in that longest-lived 10% with 27 to
+            31% lower, the largest advantage in that study (van den Berg et
+            al. 2019).
           </p>
           <p>
             The score uses 16% per decade for each parent, 4% for each
@@ -924,9 +925,10 @@ export function MethodologySection() {
             typical and change nothing. Living parents under 80 and &quot;Not
             sure&quot; aren&apos;t counted, and a relative who died in an
             accident, from violence or in war should be answered &quot;Not
-            sure&quot;. The typical ages, the ages each answer stands for and
-            the 4 points per year are this tool&apos;s own choices; the
-            typical ages fit high-income countries best.
+            sure&quot;. The typical ages, the ages each answer stands for,
+            reaching 90 as a stand-in for the longest-lived 10%, and the 4
+            points per year are this tool&apos;s own choices; the typical ages
+            fit high-income countries best.
           </p>
           <p>
             Family history can&apos;t be changed, so it is left out of the
@@ -1105,8 +1107,9 @@ export function MethodologySection() {
           <p>
             <strong>Family longevity is added on top.</strong> How long your
             parents and grandparents lived moves the estimate by up to 3.7
-            years either way at age 40 (see Family History for the
-            calculation). It is not a habit, and it was measured after
+            years either way at age 40, and by less at older ages, where it
+            is scaled down like every other factor (see Family History for
+            the calculation). It is not a habit, and it was measured after
             adjusting for smoking, alcohol, activity, weight, education and
             income (Atkins et al. 2016), so it doesn&apos;t level off with the
             lifestyle gains. The ceiling still holds: lifestyle gains and

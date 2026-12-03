@@ -268,14 +268,21 @@ function describeLongevity({ band, hazardRatio, points }: LongevityResult): { ti
   return {
     title: "Typical family lifespans",
     detail:
-      "Your relatives' lifespans are close to typical for their generation, so they don't change this score or your life expectancy estimate.",
+      "Taken together, your relatives' lifespans are close to typical for their generation, so they don't change this score or your life expectancy estimate.",
   }
+}
+
+// Shown for results saved before the longevity questions existed, and when every answer is "Not sure"
+const LONGEVITY_NOT_COUNTED = {
+  title: "Not counted yet",
+  detail:
+    "You haven't said how long your parents and grandparents lived. Retake this assessment and answer the three questions at the end to include it in your score and your life expectancy estimate.",
 }
 
 function FamilyHistoryResults({ result }: { result: FamilyHistoryResult; onRetake: () => void }) {
   const { overallScore, riskFactors, recommendations, longevity } = result
   const isGood = overallScore >= 80
-  const longevitySummary = longevity ? describeLongevity(longevity) : undefined
+  const longevitySummary = longevity ? describeLongevity(longevity) : LONGEVITY_NOT_COUNTED
 
   return (
     <div className="flex flex-col gap-6">
@@ -296,18 +303,16 @@ function FamilyHistoryResults({ result }: { result: FamilyHistoryResult; onRetak
             </span>
           </div>
 
-          {longevitySummary && (
-            <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold text-foreground">Family Longevity</h3>
-              <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-                <Hourglass aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-medium text-foreground">{longevitySummary.title}</span>
-                  <span className="text-sm leading-relaxed text-muted-foreground">{longevitySummary.detail}</span>
-                </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold text-foreground">Family Longevity</h3>
+            <div className="flex items-start gap-3 rounded-lg border border-border p-3">
+              <Hourglass aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-foreground">{longevitySummary.title}</span>
+                <span className="text-sm leading-relaxed text-muted-foreground">{longevitySummary.detail}</span>
               </div>
             </div>
-          )}
+          </div>
 
           {riskFactors.length > 0 && (
             <div className="flex flex-col gap-2">

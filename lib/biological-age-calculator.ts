@@ -1,8 +1,8 @@
 /**
  * Biological Age Estimator
  *
- * Estimates "biological age" from lifestyle and environment data, following
- * the conceptual framework of clinical biological-age research:
+ * Estimates "biological age" from lifestyle, environment and family longevity
+ * data, following the conceptual framework of clinical biological-age research:
  * - Levine et al. 2018 (Aging) - PhenoAge: biological age as the age at which
  *   your mortality risk matches the population average.
  * - Belsky et al. 2015 (PNAS) and Elliott et al. 2021 (Nature Aging) - Dunedin
@@ -83,7 +83,7 @@ export function calculateBiologicalAge(inputs: BiologicalAgeInputs): BiologicalA
 
   const summary =
     band === "younger"
-      ? `Your lifestyle profile suggests your body is aging slower than average - roughly ${Math.abs(delta).toFixed(1)} years younger than your calendar age.`
+      ? `Your profile suggests your body is aging slower than average - roughly ${Math.abs(delta).toFixed(1)} years younger than your calendar age.`
       : band === "older"
         ? `Your current risk factors suggest accelerated aging - roughly ${delta.toFixed(1)} years older than your calendar age. Most drivers are modifiable.`
         : "Your biological age tracks closely with your calendar age."

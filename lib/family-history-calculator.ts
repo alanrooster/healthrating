@@ -18,13 +18,13 @@
  *   each decade their mother lived beyond 70 and 17% lower for each decade their father did,
  *   after adjusting for education, income, smoking, alcohol, activity and BMI (Atkins et al.,
  *   J Am Coll Cardiol 2016). The US Health and Retirement Study found 19% and 14%, and no link
- *   with how long parents-in-law lived, so the advantage is inherited rather than a shared adult
- *   environment (Dutta et al., J Gerontol A 2013).
+ *   with how long parents-in-law lived, so the advantage comes with one's own parents, not with
+ *   the household shared as an adult (Dutta et al., J Gerontol A 2013).
  * - Grandparents: in two pedigree databases covering 314,819 people, one aunt or uncle among the
  *   longest-lived 10% of their generation (a second-degree relative, like a grandparent) went
  *   with 4% lower mortality and two or more with 8-16%. Two parents among the longest-lived 10%
- *   went with 27-31% lower mortality, the largest advantage measured (van den Berg et al., Nat
- *   Commun 2019).
+ *   went with 27-31% lower mortality, the largest advantage in that study (van den Berg et al.,
+ *   Nat Commun 2019).
  * - Adult mortality rises about 10% with each year of age, so a hazard ratio h is worth about
  *   10 x ln(h) years of age (Spiegelhalter, BMC Med Inform Decis Mak 2016).
  *
@@ -120,7 +120,7 @@ const LONG_LIVED_GRANDPARENTS: Partial<Record<LongLivedGrandparents, number>> = 
   "three-plus": 3,
 }
 
-// van den Berg 2019: two long-lived parents, HR 0.69, the largest family advantage measured
+// van den Berg 2019: two long-lived parents, HR 0.69, the largest advantage in that study
 const MIN_FAMILY_HAZARD = 0.69
 
 // Spiegelhalter 2016: years of age = 10 x ln(hazard ratio)
