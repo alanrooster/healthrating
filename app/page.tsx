@@ -11,6 +11,7 @@ import { calculateBiologicalAge } from "@/lib/biological-age-calculator"
 import { calculateCancerRisk } from "@/lib/cancer-risk-calculator"
 import { calculateCardiovascularHealth } from "@/lib/cardiovascular-health"
 import { calculateDiabetesRisk } from "@/lib/diabetes-risk-calculator"
+import { calculateFamilyLongevity } from "@/lib/family-history-calculator"
 import { calculateNeuroRisk } from "@/lib/neuro-risk-calculator"
 import { HomeSection } from "@/components/home-section"
 import { SiteFooter } from "@/components/site-footer"
@@ -344,6 +345,13 @@ export default function Page() {
     [scores, substanceUse],
   )
 
+  // How long parents and grandparents lived, once the Family History module is completed
+  const familyLongevity = useMemo(
+    () =>
+      familyHistoryScore.completed && storedInputs.family ? calculateFamilyLongevity(storedInputs.family) : null,
+    [familyHistoryScore, storedInputs.family],
+  )
+
   // Calculate life expectancy based on all available data
   const lifeExpectancyData = useMemo(() => {
     // Only calculate if we have at least one completed assessment
@@ -374,6 +382,7 @@ export default function Page() {
       socialConnection: completedLifestyle?.socialConnection,
       processedMeatFrequency: completedDiet?.processedMeatFrequency,
       pm25Level: completedAir?.pm25Level,
+      familyLongevityYears: familyLongevity?.years,
       country: completedAir?.country,
     }
 
@@ -392,7 +401,7 @@ export default function Page() {
         direction: a.direction as "positive" | "negative",
       })),
     }
-  }, [scores, bodyScore, airScore, waterScore, dietScore, exerciseScore, workScore, lifestyleScore, mentalHealthScore, lifeContextScore, personalityScore, homeEnvironmentScore, substanceUse, completedBody, completedLifestyle, completedDiet, completedAir])
+  }, [scores, bodyScore, airScore, waterScore, dietScore, exerciseScore, workScore, lifestyleScore, mentalHealthScore, lifeContextScore, personalityScore, homeEnvironmentScore, substanceUse, familyLongevity, completedBody, completedLifestyle, completedDiet, completedAir])
 
   // Biological age requires a known chronological age (from the Body module)
   const biologicalAgeData = useMemo(() => {

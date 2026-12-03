@@ -11,7 +11,7 @@ const DESCRIPTION =
   "How HealthRating.org scores each of its 14 assessments and estimates life expectancy, biological age, cardiovascular health and diabetes, dementia and cancer risk, with every formula explained and every source cited."
 const URL = "https://healthrating.org/methodology"
 // Update when the scoring or its sources change
-const LAST_REVIEWED = "2026-11-12"
+const LAST_REVIEWED = "2026-12-04"
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Dna, AlertTriangle, CheckCircle2 } from "lucide-react"
+import { Dna, AlertTriangle, CheckCircle2, Hourglass } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 import {
   Select,
   SelectContent,
@@ -14,9 +15,12 @@ import {
 } from "@/components/ui/select"
 import {
   calculateFamilyHistory,
+  type FamilyConditionKey,
   type FamilyHistoryAnswers,
   type FamilyHistoryResult,
   type FamilyRelation,
+  type LongLivedGrandparents,
+  type ParentLifespan,
 } from "@/lib/family-history-calculator"
 import { getScoreColor } from "@/lib/health-score"
 
@@ -39,6 +43,14 @@ const DEFAULT_ANSWERS: FamilyHistoryAnswers = {
   alzheimers: "none",
   mentalHealth: "none",
   autoimmune: "none",
+  motherLifespan: "unsure",
+  fatherLifespan: "unsure",
+  grandparentsOver90: "unsure",
+}
+
+interface Option {
+  value: string
+  label: string
 }
 
 const RELATION_OPTIONS: { value: FamilyRelation; label: string }[] = [
@@ -48,7 +60,24 @@ const RELATION_OPTIONS: { value: FamilyRelation; label: string }[] = [
   { value: "multiple-or-early", label: "Multiple relatives or early onset (under age 55)" },
 ]
 
-const QUESTIONS: { id: keyof FamilyHistoryAnswers; label: string }[] = [
+const PARENT_OPTIONS: { value: ParentLifespan; label: string }[] = [
+  { value: "unsure", label: "Not sure, or prefer not to say" },
+  { value: "alive-under-80", label: "Alive and under 80" },
+  { value: "under-70", label: "Died before 70" },
+  { value: "70-79", label: "Died at 70-79" },
+  { value: "80-89", label: "Lived to 80-89, or is that age now" },
+  { value: "90-plus", label: "Lived to 90 or more, or is that age now" },
+]
+
+const GRANDPARENT_OPTIONS: { value: LongLivedGrandparents; label: string }[] = [
+  { value: "unsure", label: "Not sure" },
+  { value: "none", label: "None" },
+  { value: "one", label: "One" },
+  { value: "two", label: "Two" },
+  { value: "three-plus", label: "Three or four" },
+]
+
+const CONDITION_QUESTIONS: { id: FamilyConditionKey; label: string }[] = [
   { id: "heartDisease", label: "Heart disease, heart attack, or stroke" },
   { id: "hypertension", label: "High blood pressure (hypertension)" },
   { id: "diabetes", label: "Type 2 diabetes" },
@@ -60,8 +89,62 @@ const QUESTIONS: { id: keyof FamilyHistoryAnswers; label: string }[] = [
   { id: "autoimmune", label: "Autoimmune conditions (RA, lupus, MS, IBD)" },
 ]
 
+const LONGEVITY_QUESTIONS: {
+  id: "motherLifespan" | "fatherLifespan" | "grandparentsOver90"
+  label: string
+  options: Option[]
+}[] = [
+  { id: "motherLifespan", label: "How long did your mother live?", options: PARENT_OPTIONS },
+  { id: "fatherLifespan", label: "How long did your father live?", options: PARENT_OPTIONS },
+  {
+    id: "grandparentsOver90",
+    label: "How many of your four grandparents lived to 90 or more?",
+    options: GRANDPARENT_OPTIONS,
+  },
+]
+
+const LONGEVITY_HINT_ID = "family-longevity-hint"
+
+function SelectQuestion({
+  id,
+  label,
+  value,
+  options,
+  describedBy,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: string
+  options: Option[]
+  describedBy?: string
+  onChange: (value: string) => void
+}) {
+  const triggerId = `family-${id}`
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={triggerId} className="text-foreground">
+        {label}
+      </Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger id={triggerId} aria-describedby={describedBy}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
 export function FamilyHistorySection({ onResult, storedResult, onStoreResult, onRetake, storedInputs, onStoreInputs }: FamilyHistorySectionProps) {
-  const [answers, setAnswers] = useState<FamilyHistoryAnswers>(storedInputs ?? DEFAULT_ANSWERS)
+  // Answers saved before the longevity questions existed don't have them
+  const [answers, setAnswers] = useState<FamilyHistoryAnswers>({ ...DEFAULT_ANSWERS, ...storedInputs })
   const [result, setResult] = useState<FamilyHistoryResult | null>(storedResult ?? null)
 
   useEffect(() => {
@@ -70,7 +153,7 @@ export function FamilyHistorySection({ onResult, storedResult, onStoreResult, on
   }, [answers])
 
   function update(id: keyof FamilyHistoryAnswers, value: string) {
-    setAnswers((prev) => ({ ...prev, [id]: value as FamilyRelation }))
+    setAnswers((prev) => ({ ...prev, [id]: value }))
   }
 
   function handleCalculate() {
@@ -94,8 +177,8 @@ export function FamilyHistorySection({ onResult, storedResult, onStoreResult, on
       <Card>
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-              <Dna className="h-5 w-5 text-primary" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+              <Dna aria-hidden="true" className="h-5 w-5 text-primary" />
             </div>
             <div>
               <CardTitle>Family Medical History</CardTitle>
@@ -106,22 +189,49 @@ export function FamilyHistorySection({ onResult, storedResult, onStoreResult, on
             </div>
           </div>
         </CardHeader>
-        <CardContent className="flex flex-col gap-5">
-          {QUESTIONS.map((q) => (
-            <div key={q.id} className="flex flex-col gap-2">
-              <Label className="text-foreground">{q.label}</Label>
-              <Select value={answers[q.id]} onValueChange={(v) => update(q.id, v)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {RELATION_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        <CardContent className="flex flex-col gap-6">
+          <section aria-labelledby="family-conditions-heading" className="flex flex-col gap-5">
+            <h3 id="family-conditions-heading" className="text-sm font-semibold text-foreground">
+              Conditions in your family
+            </h3>
+            {CONDITION_QUESTIONS.map((q) => (
+              <SelectQuestion
+                key={q.id}
+                id={q.id}
+                label={q.label}
+                value={answers[q.id]}
+                options={RELATION_OPTIONS}
+                onChange={(value) => update(q.id, value)}
+              />
+            ))}
+          </section>
+
+          <Separator />
+
+          <section aria-labelledby="family-longevity-heading" className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1">
+              <h3 id="family-longevity-heading" className="text-sm font-semibold text-foreground">
+                How long your relatives lived
+              </h3>
+              <p id={LONGEVITY_HINT_ID} className="text-sm leading-relaxed text-muted-foreground">
+                Long-lived parents and grandparents raise your own odds. Count biological relatives only. If a
+                relative died in an accident, from violence or in war, choose &quot;Not sure&quot;: those deaths
+                say nothing about inherited longevity.
+              </p>
             </div>
-          ))}
+            {LONGEVITY_QUESTIONS.map((q) => (
+              <SelectQuestion
+                key={q.id}
+                id={q.id}
+                label={q.label}
+                value={answers[q.id] ?? "unsure"}
+                options={q.options}
+                describedBy={LONGEVITY_HINT_ID}
+                onChange={(value) => update(q.id, value)}
+              />
+            ))}
+          </section>
+
           <Button onClick={handleCalculate} className="self-start">
             Assess Family History
           </Button>
@@ -131,16 +241,48 @@ export function FamilyHistorySection({ onResult, storedResult, onStoreResult, on
   )
 }
 
-function FamilyHistoryResults({ result, onRetake }: { result: FamilyHistoryResult; onRetake: () => void }) {
-  const { overallScore, riskFactors, recommendations } = result
+type LongevityResult = NonNullable<FamilyHistoryResult["longevity"]>
+
+function describeLongevity({ band, hazardRatio, points }: LongevityResult): { title: string; detail: string } {
+  const percent = Math.round(Math.abs(1 - hazardRatio) * 100)
+  if (band === "longer") {
+    return {
+      title: "Longer-lived family",
+      detail: `Your relatives' lifespans go with about ${percent}% lower mortality than in a typical family. ${
+        points > 0
+          ? `That adds ${points} ${points === 1 ? "point" : "points"} to this score and raises your life expectancy estimate.`
+          : "This score has no points left to win back, but your life expectancy estimate goes up."
+      }`,
+    }
+  }
+  if (band === "shorter") {
+    return {
+      title: "Shorter-lived parents",
+      detail: `Your parents' lifespans go with about ${percent}% higher mortality than in a typical family. ${
+        points < 0
+          ? `That takes ${-points} ${points === -1 ? "point" : "points"} off this score and lowers your life expectancy estimate.`
+          : "That lowers your life expectancy estimate."
+      } It is a reason to keep your checks up to date, not a forecast.`,
+    }
+  }
+  return {
+    title: "Typical family lifespans",
+    detail:
+      "Your relatives' lifespans are close to typical for their generation, so they don't change this score or your life expectancy estimate.",
+  }
+}
+
+function FamilyHistoryResults({ result }: { result: FamilyHistoryResult; onRetake: () => void }) {
+  const { overallScore, riskFactors, recommendations, longevity } = result
   const isGood = overallScore >= 80
+  const longevitySummary = longevity ? describeLongevity(longevity) : undefined
 
   return (
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Dna className="h-5 w-5 text-primary" />
+            <Dna aria-hidden="true" className="h-5 w-5 text-primary" />
             Family History Score
           </CardTitle>
         </CardHeader>
@@ -154,12 +296,25 @@ function FamilyHistoryResults({ result, onRetake }: { result: FamilyHistoryResul
             </span>
           </div>
 
+          {longevitySummary && (
+            <div className="flex flex-col gap-2">
+              <h3 className="text-sm font-semibold text-foreground">Family Longevity</h3>
+              <div className="flex items-start gap-3 rounded-lg border border-border p-3">
+                <Hourglass aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-medium text-foreground">{longevitySummary.title}</span>
+                  <span className="text-sm leading-relaxed text-muted-foreground">{longevitySummary.detail}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {riskFactors.length > 0 && (
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-semibold text-foreground">Identified Risk Areas</h3>
               {riskFactors.map((rf, i) => (
                 <div key={i} className="flex items-start gap-3 rounded-lg border border-border p-3">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--accent))]" />
+                  <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--accent))]" />
                   <div className="flex flex-col gap-0.5">
                     <span className="text-sm font-medium text-foreground">{rf.condition}</span>
                     <span className="text-xs text-muted-foreground">{rf.impact}</span>
@@ -174,7 +329,7 @@ function FamilyHistoryResults({ result, onRetake }: { result: FamilyHistoryResul
               <h3 className="text-sm font-semibold text-foreground">Recommendations</h3>
               {recommendations.map((r, i) => (
                 <div key={i} className="flex items-start gap-3 rounded-lg border border-border p-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <span className="text-sm text-muted-foreground">{r}</span>
                 </div>
               ))}

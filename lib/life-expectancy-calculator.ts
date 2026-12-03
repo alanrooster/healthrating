@@ -25,6 +25,12 @@
  *   adults (Prospective Studies Collaboration, Lancet 2009), and obese smokers lost 13.3-13.7
  *   years against normal-weight non-smokers (Peeters et al., Ann Intern Med 2003), where this
  *   model gives 14 (10 for smoking, 3 for obesity and the 1 a normal weight earns).
+ * - Family longevity is added on top. How long parents and grandparents lived is not a habit, and
+ *   its effect was measured after adjusting for smoking, alcohol, activity, BMI, education and
+ *   income (Atkins et al., J Am Coll Cardiol 2016), so it doesn't level off with the lifestyle
+ *   gains: it adds or costs up to 3.7 years at the reference age (calculateFamilyLongevity in the
+ *   family history calculator). The ceiling still holds: lifestyle gains and family longevity
+ *   together stop at 10 years above the country average.
  */
 
 import { COUNTRY_PM25 } from "@/lib/data/country-pm25"
@@ -61,6 +67,11 @@ export interface LifeExpectancyInputs {
   socialConnection?: string
   processedMeatFrequency?: number
   pm25Level?: number
+  /**
+   * Years at the reference age that the lifespans of parents and grandparents add, negative when
+   * they cost years (calculateFamilyLongevity in the family history calculator)
+   */
+  familyLongevityYears?: number
 
   // Country for baseline life expectancy and the national PM2.5 the city is compared with
   country?: string
@@ -506,12 +517,21 @@ export function calculateLifeExpectancy(inputs: LifeExpectancyInputs): LifeExpec
     add("Home Environment", years, "Svanes 2018; Gruenwald 2023; WHO 2009 (damp); US EPA (radon)")
   }
 
-  // Combine: gains level off, losses add up (see the header)
+  // === FAMILY LONGEVITY (Family History) ===
+  let familyYears = 0
+  if (inputs.familyLongevityYears !== undefined && Number.isFinite(inputs.familyLongevityYears)) {
+    dataPoints++
+    familyYears = inputs.familyLongevityYears
+  }
+
+  // Combine: lifestyle gains level off, losses add up, and family longevity is added on top up to
+  // the same ceiling (see the header)
   const gains = factors.reduce((sum, f) => (f.years > 0 ? sum + f.years : sum), 0)
   const losses = factors.reduce((sum, f) => (f.years < 0 ? sum - f.years : sum), 0)
   const combinedGain = combineGains(gains)
   const gainScale = gains > 0 ? combinedGain / gains : 1
-  const totalAdjustment = combinedGain - losses
+  const familyAdjustment = familyYears > 0 ? Math.min(familyYears, MAX_COMBINED_GAIN - combinedGain) : familyYears
+  const totalAdjustment = combinedGain - losses + familyAdjustment
 
   // Factor effects are at the reference age; scale to the user's age
   const scaledAdjustment = totalAdjustment * ageScale
@@ -524,14 +544,16 @@ export function calculateLifeExpectancy(inputs: LifeExpectancyInputs): LifeExpec
 
   // Years still to gain by reaching the best case on the completed modules (an upper bound):
   // every gain at its maximum and every loss removed, except the part of the smoking loss that
-  // stopping at this age no longer wins back. Past smokers have already taken their gain.
+  // stopping at this age no longer wins back. Past smokers have already taken their gain, and
+  // family longevity can't be changed, so it stays as it is.
   const smokingLossKept =
     inputs.smokingStatus === "former"
       ? substances.smoking
       : substances.smoking * (1 - recoverableSmokingShare(age))
+  const bestCaseGain = Math.min(MAX_COMBINED_GAIN, combineGains(maxPossibleGain) + Math.max(0, familyYears))
   const potentialGain = Math.max(
     0,
-    (combineGains(maxPossibleGain) - totalAdjustment - smokingLossKept) * ageScale,
+    (bestCaseGain + Math.min(0, familyYears) - totalAdjustment - smokingLossKept) * ageScale,
   )
 
   // Confidence based on data points
@@ -539,11 +561,19 @@ export function calculateLifeExpectancy(inputs: LifeExpectancyInputs): LifeExpec
   if (dataPoints >= 6) confidence = "high"
   else if (dataPoints >= 3) confidence = "medium"
 
-  // Each gain is shown at its share of the combined gain, so the factors add up to the total
-  const adjustments = factors
+  // Each lifestyle gain is shown at its share of the combined gain, so the factors add up to the
+  // total
+  const adjustments = [
+    ...factors.map((f) => ({ ...f, years: f.years * (f.years > 0 ? gainScale : 1) })),
+    {
+      factor: "Family Longevity",
+      years: familyAdjustment,
+      source: "Atkins et al., J Am Coll Cardiol 2016; van den Berg et al., Nat Commun 2019",
+    },
+  ]
     .map(({ factor, years, source }) => ({
       factor,
-      years: Math.round(years * (years > 0 ? gainScale : 1) * ageScale * 10) / 10,
+      years: Math.round(years * ageScale * 10) / 10,
       direction: (years > 0 ? "positive" : "negative") as "positive" | "negative",
       source,
     }))
