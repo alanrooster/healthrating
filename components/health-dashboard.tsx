@@ -381,7 +381,7 @@ export function HealthDashboard({
                     {`Longer than ${lifeExpectancyData.percentile}% of peers`}
                   </span>
                 </div>
-                {lifeExpectancyData.potentialGain > 0 && (
+                {lifeExpectancyData.potentialGain >= 0.5 && (
                   <div className="flex items-center gap-1 text-xs text-emerald-500">
                     <Sparkles className="h-3 w-3" />
                     <span>+{lifeExpectancyData.potentialGain.toFixed(0)}y potential</span>
@@ -491,7 +491,7 @@ export function HealthDashboard({
             <div className="mt-4 border-t border-border pt-3">
               <p className="text-xs text-muted-foreground leading-relaxed">{biologicalAgeData.summary}</p>
               <p className="mt-1 text-[10px] text-muted-foreground italic">
-                Lifestyle-based estimate (Levine PhenoAge 2018, Belsky Dunedin 2015 framework). Not a
+                Questionnaire-based estimate (Levine PhenoAge 2018, Belsky Dunedin 2015 framework). Not a
                 clinical biomarker measurement.
               </p>
             </div>

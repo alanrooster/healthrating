@@ -891,15 +891,61 @@ export function MethodologySection() {
             risk estimates.
           </p>
           <p>
+            <strong>Family longevity.</strong> Three optional questions ask
+            how long your mother and father lived, or their age now, and how
+            many of your four grandparents reached 90. Among 186,151 UK
+            Biobank adults aged 55 to 73, mortality was 16% lower for each
+            decade a mother lived beyond 70 and 17% lower for each decade a
+            father did, after adjusting for education, income, smoking,
+            alcohol, activity and BMI (Atkins et al. 2016). The US Health and
+            Retirement Study found 19% and 14%, and no link at all with how
+            long parents-in-law lived, so the advantage comes with your own
+            parents and not with the household you share as an adult (Dutta
+            et al. 2013). In two pedigree databases covering 314,819 people,
+            one aunt or uncle among the longest-lived 10% of their generation,
+            a relative of the same degree as a grandparent, went with 4% lower
+            mortality, and two parents in that longest-lived 10% with 27 to
+            31% lower, the largest advantage in that study (van den Berg et
+            al. 2019).
+          </p>
+          <p>
+            The score uses 16% per decade for each parent, 4% for each
+            grandparent who reached 90, and stops at 31%. Each parent is
+            compared with a typical one: a father who lived to 78 and a mother
+            who lived to 83, which is 30 plus life expectancy at 30 in the WHO
+            life tables for 2000 and 2010, averaged over 12 high-income
+            countries. Deaths before 70 count as 70, where the measured trend
+            starts, and the answers 70-79, 80-89 and 90 or more count as 75,
+            85 and 94. The result is turned into years with the rule that
+            adult mortality rises about 10% with each year of age
+            (Spiegelhalter 2016): up to 3.7 years either way. Each year moves
+            this score by 4 points, so long-lived relatives win back up to 15
+            points lost to family conditions, and parents who died early take
+            off up to 15. Differences under three-quarters of a year count as
+            typical and change nothing. Living parents under 80 and &quot;Not
+            sure&quot; aren&apos;t counted, and a relative who died in an
+            accident, from violence or in war should be answered &quot;Not
+            sure&quot;. The typical ages, the ages each answer stands for,
+            reaching 90 as a stand-in for the longest-lived 10%, and the 4
+            points per year are this tool&apos;s own choices; the typical ages
+            fit high-income countries best.
+          </p>
+          <p>
             Family history can&apos;t be changed, so it is left out of the
             Action Plan. It feeds the diabetes screen (FINDRISC), the dementia
             profile (one first-degree relative with Alzheimer&apos;s: relative
-            risk 1.73, Cannon-Albright et al. 2019) and the cancer profile
-            (Patel et al. 2022).
+            risk 1.73, Cannon-Albright et al. 2019), the cancer profile
+            (Patel et al. 2022) and, through family longevity, the life
+            expectancy estimate.
           </p>
           <p className="text-xs">
             Sources: Cannon-Albright et al. Neurology (2019), Lindström &amp;
-            Tuomilehto Diabetes Care (2003), Patel et al. Cancer (2022).
+            Tuomilehto Diabetes Care (2003), Patel et al. Cancer (2022), Atkins
+            et al. Journal of the American College of Cardiology (2016), Dutta
+            et al. Journals of Gerontology Series A (2013), van den Berg et al.
+            Nature Communications (2019), Spiegelhalter BMC Medical Informatics
+            and Decision Making (2016), WHO Global Health Observatory life
+            tables.
           </p>
         </CardContent>
       </Card>
@@ -1036,10 +1082,10 @@ export function MethodologySection() {
             years gained), obesity (3 years for class I, 6 for class II and 9
             for class III), diet (up to 3 gained), alcohol (0.5 to 4.5 years
             above 100 g a week), drug use, air pollution, sleep, social
-            connection, mental health, life context, personality, work, water
-            and home environment. Most effects were measured around age 40,
-            so they are scaled down for older users in proportion to the
-            years they have left.
+            connection, mental health, life context, personality, work, water,
+            home environment and family longevity. Most effects were measured
+            around age 40, so they are scaled down for older users in
+            proportion to the years they have left.
           </p>
           <p>
             <strong>Gains level off, losses add up.</strong> Each gain comes
@@ -1059,6 +1105,29 @@ export function MethodologySection() {
             2003), and the model gives 14.
           </p>
           <p>
+            <strong>Family longevity is added on top.</strong> How long your
+            parents and grandparents lived moves the estimate by up to 3.7
+            years either way at age 40, and by less at older ages, where it
+            is scaled down like every other factor (see Family History for
+            the calculation). It is not a habit, and it was measured after
+            adjusting for smoking, alcohol, activity, weight, education and
+            income (Atkins et al. 2016), so it doesn&apos;t level off with the
+            lifestyle gains. The ceiling still holds: lifestyle gains and
+            family longevity together stop at 10 years above your
+            country&apos;s average. It counts as zero until the longevity
+            questions in Family History are answered.
+          </p>
+          <p>
+            The estimate doesn&apos;t start from the average age your
+            relatives reached, because a family&apos;s extra years are only
+            partly passed on. Twin studies put the inherited share of the
+            differences in lifespan at about a quarter (Herskind et al. 1996),
+            and a 2026 analysis at about half once deaths from accidents and
+            infections are set aside (Shenhar et al. 2026). Your
+            country&apos;s life table stays the starting point, and your
+            family shifts it by a few years.
+          </p>
+          <p>
             Air pollution counts against your country&apos;s average, not
             against the WHO guideline, because the national life table
             already includes the national exposure: each 10 µg/m³ of PM2.5
@@ -1072,8 +1141,9 @@ export function MethodologySection() {
             the years the estimate would gain if every completed module were
             at its best, counting only the part of the smoking loss that
             stopping at your age wins back (about 10, 9, 6 or 3 of the 10
-            years at 30, 40, 50 or 60, Doll et al. 2004). Confidence is low
-            with fewer than 3 inputs, medium
+            years at 30, 40, 50 or 60, Doll et al. 2004). Family longevity
+            is left out of it, since it can&apos;t be changed. Confidence is
+            low with fewer than 3 inputs, medium
             with 3 to 5 and high from 6. The work, water and home adjustments
             are small modelling assumptions: no study gives years of life for
             those scores. This is an educational estimate, not an actuarial
@@ -1093,7 +1163,10 @@ export function MethodologySection() {
             al. Sleep (2010), Holt-Lunstad et al. PLoS Medicine (2010), Walker
             et al. JAMA Psychiatry (2015), Kivimäki et al. Lancet (2012,
             2015), Fraser &amp; Shavlik Archives of Internal Medicine (2001),
-            Li et al. Circulation (2018).
+            Li et al. Circulation (2018), Atkins et al. Journal of the
+            American College of Cardiology (2016), van den Berg et al. Nature
+            Communications (2019), Herskind et al. Human Genetics (1996),
+            Shenhar et al. Science (2026).
           </p>
         </CardContent>
       </Card>
